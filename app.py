@@ -11,6 +11,9 @@ app = Flask(__name__)
 MODEL_PATH = "models/sentiment_model.pkl"
 VECTORIZER_PATH = "models/tfidf_vectorizer.pkl"
 
+model = None
+vectorizer = None
+
 try:
     with open(MODEL_PATH, "rb") as f:
         model = pickle.load(f)
@@ -49,6 +52,10 @@ def home():
 @app.route("/predict", methods=["POST"])
 def predict():
     try:
+        # Check if model and vectorizer are loaded
+        if model is None or vectorizer is None:
+            return render_template("index.html", prediction_text="⚠ Error: Model or vectorizer not loaded. Please check the model files.")
+
         text = request.form.get("message")
 
         if not text:
